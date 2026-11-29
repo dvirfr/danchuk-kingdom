@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useKingdom } from '../data/KingdomData'
 import { newId } from '../data/backend'
 import { compressPhoto } from '../lib/image'
-import { CHAPTER_ICON } from '../data/chapters'
+import { CHAPTER_ICON, isWritten } from '../data/chapters'
 import type { ChapterContent, PhotoMeta } from '../types'
 import { DEFAULT_PIN, hashPin } from '../data/afterDark'
 
@@ -147,7 +147,9 @@ export function ChapterAdmin() {
 }
 
 function ChapterForm({ c }: { c: ChapterContent }) {
-  const { backend, chaptersLoaded } = useKingdom()
+  const { backend, chaptersLoaded, storedChapters } = useKingdom()
+  const stored = storedChapters.find((x) => Number(x.n) === c.n) ?? {}
+  const mark = (k: keyof ChapterContent) => (isWritten(stored[k]) ? '✅' : '—')
   // `base` = what's stored now; `f` = what's in the form. Saved text that arrives
   // from the database after the page opens refreshes the form, unless you're editing.
   const [base, setBase] = useState(c)
@@ -195,6 +197,13 @@ function ChapterForm({ c }: { c: ChapterContent }) {
         {CHAPTER_ICON[c.n]} {c.n}. {c.title_en} — opens {new Date(c.opensAt).toLocaleDateString('en-GB')}
       </summary>
       <div className="chapter-form">
+        <p className="small-text saved-status">
+          {chaptersLoaded
+            ? `Saved in database → Story: HE ${mark('story_he')} EN ${mark('story_en')} · Love note: HE ${mark('note_he')} EN ${mark('note_en')}`
+            : 'Loading saved texts…'}
+          <br />
+          <span className="muted">Write at least one language; it's shown in both if the other is empty.</span>
+        </p>
         <label>Title (HE)<input dir="rtl" value={f.title_he} onChange={set('title_he')} /></label>
         <label>Title (EN)<input value={f.title_en} onChange={set('title_en')} /></label>
         <label>Story (HE)<textarea dir="rtl" rows={4} value={f.story_he} onChange={set('story_he')} /></label>

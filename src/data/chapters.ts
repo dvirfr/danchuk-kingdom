@@ -51,13 +51,35 @@ export const DEFAULT_CHAPTERS: ChapterContent[] = [1, 2, 3, 4, 5, 6].map((n) => 
   opensAt: opens[n],
 }))
 
-/** Merge stored overrides on top of defaults (empty stored fields fall back to defaults). */
+const PLACEHOLDERS = new Set([PLACEHOLDER_STORY.en, PLACEHOLDER_STORY.he, PLACEHOLDER_NOTE.en, PLACEHOLDER_NOTE.he])
+
+/** A stored value counts as "written" only if it's non-empty and not one of the placeholder texts. */
+export function isWritten(v: unknown): v is string {
+  return typeof v === 'string' && v.trim() !== '' && !PLACEHOLDERS.has(v.trim())
+}
+
+const PAIRS = [
+  ['title_he', 'title_en'],
+  ['story_he', 'story_en'],
+  ['note_he', 'note_en'],
+] as const
+
+/**
+ * Merge stored texts on top of the defaults. If Dvir wrote a text in only one
+ * language, that text is shown in both languages instead of the placeholder.
+ */
 export function mergeChapters(stored: Partial<ChapterContent>[]): ChapterContent[] {
   return DEFAULT_CHAPTERS.map((d) => {
-    const s = stored.find((x) => x.n === d.n) ?? {}
+    const s = stored.find((x) => Number(x.n) === d.n) ?? {}
     const out = { ...d }
-    for (const [k, v] of Object.entries(s)) {
-      if (v !== '' && v !== undefined && v !== null) (out as Record<string, unknown>)[k] = v
+    if (typeof s.opensAt === 'number' && s.opensAt > 0) out.opensAt = s.opensAt
+    for (const [he, en] of PAIRS) {
+      const vHe = s[he]
+      const vEn = s[en]
+      if (isWritten(vHe)) out[he] = vHe
+      if (isWritten(vEn)) out[en] = vEn
+      if (isWritten(vHe) && !isWritten(vEn)) out[en] = vHe
+      if (isWritten(vEn) && !isWritten(vHe)) out[he] = vEn
     }
     return out
   })

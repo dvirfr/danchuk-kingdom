@@ -21,6 +21,8 @@ type Ctx = {
   chapters: ChapterContent[]
   /** true once the stored chapter texts have arrived from the database */
   chaptersLoaded: boolean
+  /** raw chapter docs as stored (admin diagnostics) */
+  storedChapters: Partial<ChapterContent>[]
   afterDark: AfterDarkState
   settings: Settings
   now: number
@@ -102,6 +104,7 @@ export function KingdomDataProvider({ children }: { children: ReactNode }) {
       photos,
       chapters: mergeChapters(storedChapters),
       chaptersLoaded,
+      storedChapters,
       afterDark,
       settings,
       now,
