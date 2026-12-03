@@ -39,6 +39,7 @@ const strings = {
   // map + chapters
   mapTitle: { en: 'The Kingdom Map', he: 'מפת הממלכה' },
   mapGuide: { en: 'Choose your next adventure, Danchuk!', he: 'בחרי את ההרפתקה הבאה, דנצ׳וק!' },
+  moonHint: { en: 'Psst… tap on me 😏', he: 'פססס… כדאי ללחוץ עלי 😏' },
   giftChest: { en: 'Birthday treasure', he: 'אוצר יום ההולדת' },
   chapterN: { en: 'Chapter {n}', he: 'פרק {n}' },
   opensOn: { en: 'Opens {date}', he: 'נפתח ב-{date}' },

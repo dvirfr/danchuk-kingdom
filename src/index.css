@@ -1329,28 +1329,134 @@ html[lang='he'] .node-kicker {
 }
 
 /* ============================================================ after dark */
-.secret-moon {
+.secret-moon-wrap {
   position: absolute;
-  top: 18px;
-  left: 90%;
+  top: 22px;
+  left: 88%;
   translate: -50% -50%;
-  font-size: 1.7rem;
-  opacity: 0.6;
-  cursor: pointer;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-  touch-action: none;
-  transition:
-    transform 1.2s ease-out,
-    filter 1.2s ease-out,
-    opacity 0.3s;
-  z-index: 2;
+  z-index: 3;
 }
-.secret-moon.holding {
-  opacity: 1;
-  transform: scale(1.6);
-  filter: drop-shadow(0 0 14px #ff4d6d);
+.secret-moon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  animation: moon-bob 2.4s ease-in-out infinite;
+}
+.moon-face {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  animation: moon-bling 1.6s ease-in-out infinite;
+}
+.moon-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: moon-blink 3.2s ease-in-out infinite;
+}
+/* pulsing halo behind the moon */
+.moon-ring {
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 107, 139, 0.55), rgba(255, 209, 102, 0.15) 60%, transparent 72%);
+  animation: moon-halo 1.6s ease-in-out infinite;
+}
+/* sparkles orbiting / blinking around it */
+.moon-spark {
+  position: absolute;
+  font-size: 0.85rem;
+  color: #ffe9a8;
+  text-shadow: 0 0 8px #ffd166;
+  animation: moon-twinkle 1.4s ease-in-out infinite;
+  pointer-events: none;
+}
+.moon-spark.s1 { top: -4px; left: 2px; }
+.moon-spark.s2 { top: 2px; right: -8px; animation-delay: 0.35s; }
+.moon-spark.s3 { bottom: -2px; right: 4px; animation-delay: 0.7s; font-size: 0.7rem; }
+.moon-spark.s4 { bottom: 0; left: -8px; animation-delay: 1.05s; font-size: 0.75rem; }
+/* teasing speech bubble, to the left of the moon so it stays on screen */
+.moon-bubble {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 6px);
+  translate: 0 -95%;
+  white-space: nowrap;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #ff4d6d, #c2183f);
+  box-shadow: 0 0 14px rgba(255, 77, 109, 0.7);
+  animation: bubble-in 0.4s ease-out, bubble-wiggle 3s ease-in-out 0.4s infinite;
+  pointer-events: none;
+}
+.moon-bubble::after {
+  content: '';
+  position: absolute;
+  top: 72%;
+  right: -5px;
+  translate: 0 -50%;
+  border: 6px solid transparent;
+  border-right: 0;
+  border-left-color: #c2183f;
+}
+.secret-moon-wrap.opening .moon-face {
+  animation: none;
+  transform: scale(1.8);
+  filter: drop-shadow(0 0 20px #ff4d6d);
+  transition: transform 0.35s ease-out;
+}
+.secret-moon-wrap.opening .moon-bubble {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+@keyframes moon-bling {
+  0%, 100% { filter: drop-shadow(0 0 6px #ffd166) brightness(1); transform: rotate(-6deg) scale(0.85); }
+  50% { filter: drop-shadow(0 0 18px #ff6b8b) brightness(1.2); transform: rotate(6deg) scale(1.25); }
+}
+@keyframes moon-blink {
+  0%, 44%, 52%, 88%, 100% { transform: scaleY(1); }
+  48%, 92% { transform: scaleY(0.08); }
+}
+@keyframes moon-halo {
+  0%, 100% { transform: scale(0.85); opacity: 0.6; }
+  50% { transform: scale(1.25); opacity: 1; }
+}
+@keyframes moon-twinkle {
+  0%, 100% { opacity: 0; transform: scale(0.4) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.2) rotate(45deg); }
+}
+@keyframes moon-bob {
+  50% { translate: 0 -4px; }
+}
+@keyframes bubble-in {
+  from { opacity: 0; scale: 0.6; }
+}
+@keyframes bubble-wiggle {
+  0%, 80%, 100% { rotate: 0deg; }
+  85% { rotate: -4deg; }
+  90% { rotate: 4deg; }
+  95% { rotate: -2deg; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .secret-moon,
+  .moon-face,
+  .moon-ring,
+  .moon-spark,
+  .moon-eye,
+  .moon-bubble {
+    animation: none;
+  }
+  .moon-face { filter: drop-shadow(0 0 10px #ff6b8b); }
+  .moon-spark { opacity: 1; }
 }
 .after-dark {
   position: relative;

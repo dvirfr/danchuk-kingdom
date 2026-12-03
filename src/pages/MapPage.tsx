@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useKingdom } from '../data/KingdomData'
@@ -111,33 +111,53 @@ export function MapPage() {
   )
 }
 
-// Looks like scenery. Holding it for ~1.2s opens After Dark.
+// The secret entrance to After Dark: a pulsing crescent moon with a blinking
+// eye and a teasing speech bubble. A tap opens After Dark (the PIN still guards it).
 function SecretMoon({ onOpen }: { onOpen: () => void }) {
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const [holding, setHolding] = useState(false)
-  const start = () => {
-    setHolding(true)
-    timer.current = setTimeout(() => {
-      setHolding(false)
-      navigator.vibrate?.(30)
-      onOpen()
-    }, 1200)
-  }
-  const stop = () => {
-    setHolding(false)
-    if (timer.current) clearTimeout(timer.current)
+  const { t } = useLang()
+  const [opening, setOpening] = useState(false)
+  const open = () => {
+    if (opening) return
+    setOpening(true)
+    navigator.vibrate?.(30)
+    setTimeout(onOpen, 350)
   }
   return (
-    <span
-      className={`secret-moon ${holding ? 'holding' : ''}`}
-      onPointerDown={start}
-      onPointerUp={stop}
-      onPointerLeave={stop}
-      onPointerCancel={stop}
-      onContextMenu={(e) => e.preventDefault()}
-      aria-hidden
-    >
-      🌙
-    </span>
+    <div className={`secret-moon-wrap ${opening ? 'opening' : ''}`}>
+      <span className="moon-bubble" dir="auto">
+        {t('moonHint')}
+      </span>
+      <button type="button" className="secret-moon" aria-label={t('moonHint')} onClick={open}>
+        <span className="moon-ring" aria-hidden />
+        <span className="moon-spark s1" aria-hidden>✦</span>
+        <span className="moon-spark s2" aria-hidden>✨</span>
+        <span className="moon-spark s3" aria-hidden>✦</span>
+        <span className="moon-spark s4" aria-hidden>💋</span>
+        <svg className="moon-face" viewBox="0 0 64 64" aria-hidden>
+          <defs>
+            <radialGradient id="moonGlow" cx="40%" cy="35%" r="70%">
+              <stop offset="0%" stopColor="#fff6c9" />
+              <stop offset="60%" stopColor="#ffd166" />
+              <stop offset="100%" stopColor="#f2a93b" />
+            </radialGradient>
+            <mask id="crescent">
+              <rect width="64" height="64" fill="#fff" />
+              <circle cx="44" cy="24" r="22" fill="#000" />
+            </mask>
+          </defs>
+          <circle cx="30" cy="34" r="26" fill="url(#moonGlow)" mask="url(#crescent)" />
+          {/* blinking eye */}
+          <g className="moon-eye">
+            <ellipse cx="17" cy="35" rx="4.2" ry="5" fill="#3b1430" />
+            <circle cx="18.4" cy="33.2" r="1.5" fill="#fff" />
+          </g>
+          {/* lashes */}
+          <path d="M12 29.5 l-2.6 -2.2 M14.6 28.2 l-1.4 -2.8 M17.8 27.8 l-0.2 -3" stroke="#3b1430" strokeWidth="1.4" strokeLinecap="round" />
+          {/* blush + smile */}
+          <ellipse cx="20" cy="45" rx="3.6" ry="2" fill="#ff6b8b" opacity="0.6" />
+          <path d="M11 47 q5 4 10 1" fill="none" stroke="#3b1430" strokeWidth="1.6" strokeLinecap="round" />
+        </svg>
+      </button>
+    </div>
   )
 }
